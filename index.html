@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a2e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tilden">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Tilden — Course Guide</title>
+<style>
+  :root {
+    --green-deep: #1a2e1a;
+    --green-mid: #2d4a2d;
+    --green-accent: #4a7c4a;
+    --green-light: #6aab5e;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f5f0e8;
+    --text: #1a1a1a;
+    --text-muted: #5a5a4a;
+    --card-bg: #ffffff;
+    --border: rgba(0,0,0,0.08);
+    --par3: #2d5a8e;
+    --par4: #1a2e1a;
+    --par5: #6b3a2a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--cream); color: var(--text); }
+
+  /* HEADER */
+  header {
+    background: var(--green-deep);
+    color: white;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+  }
+  .course-name {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--gold-light);
+  }
+  .course-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+  .score-badge {
+    background: var(--gold);
+    color: var(--green-deep);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* NINE TABS */
+  .nine-tabs {
+    display: flex;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .nine-tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    border: none;
+    background: none;
+  }
+  .nine-tab.active {
+    color: var(--gold-light);
+    border-bottom: 2px solid var(--gold);
+  }
+  .nine-tab-goal {
+    font-size: 10px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.35);
+    display: block;
+    margin-top: 1px;
+  }
+  .nine-tab.active .nine-tab-goal { color: rgba(201,168,76,0.7); }
+
+  /* SCORECARD STRIP */
+  .scorecard-strip {
+    display: flex;
+    gap: 4px;
+    padding: 10px 16px;
+    background: var(--green-mid);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .scorecard-strip::-webkit-scrollbar { display: none; }
+  .hole-pip {
+    min-width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 2px solid transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.6);
+  }
+  .hole-pip .pip-par {
+    font-size: 8px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.4);
+    margin-top: 1px;
+  }
+  .hole-pip.active {
+    border-color: var(--gold);
+    color: white;
+    background: rgba(201,168,76,0.2);
+  }
+  .hole-pip.par3 { background: rgba(45,90,142,0.3); }
+  .hole-pip.par5 { background: rgba(107,58,42,0.3); }
+
+  /* MAIN CONTENT */
+  main { padding: 16px; max-width: 480px; margin: 0 auto; }
+
+  /* HOLE CARD */
+  .hole-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+  .hole-header {
+    padding: 14px 16px 12px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .hole-header.par3 { background: linear-gradient(135deg, #2d5a8e, #1e3d60); }
+  .hole-header.par4 { background: linear-gradient(135deg, #1a2e1a, #2d4a2d); }
+  .hole-header.par5 { background: linear-gradient(135deg, #6b3a2a, #4a2819); }
+
+  .hole-num {
+    font-size: 36px;
+    font-weight: 800;
+    color: white;
+    line-height: 1;
+    opacity: 0.25;
+    position: absolute;
+    right: 16px;
+    top: 10px;
+  }
+  .hole-title-group { position: relative; }
+  .hole-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 2px;
+  }
+  .hole-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    line-height: 1.2;
+  }
+  .hole-tag {
+    display: inline-block;
+    margin-top: 6px;
+    background: rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.9);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+  .hole-meta {
+    text-align: right;
+    position: relative;
+    z-index: 1;
+  }
+  .hole-yds {
+    font-size: 26px;
+    font-weight: 800;
+    color: white;
+    line-height: 1;
+  }
+  .hole-yds-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .hole-hcp {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 4px;
+  }
+
+  /* STRATEGY SECTIONS */
+  .strategy-body { padding: 14px 16px 16px; }
+  .strategy-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .strategy-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .strategy-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .icon-tee { background: #e8f4e8; }
+  .icon-approach { background: #e8f0f8; }
+  .icon-layup { background: #fff3e0; }
+  .icon-put { background: #fce8f0; }
+  .icon-club { background: #f0e8ff; }
+  .icon-note { background: #f5f5f5; }
+
+  .strategy-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .strategy-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .strategy-text strong {
+    color: var(--green-deep);
+    font-weight: 700;
+  }
+
+  /* TARGET BADGE */
+  .target-row {
+    margin-top: 12px;
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .target-label { font-size: 11px; color: var(--text-muted); }
+  .target-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--green-deep);
+  }
+
+  /* SCORE TRACKER */
+  .score-tracker {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+  .score-tracker-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .score-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .score-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green-deep);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .score-btn:active { background: var(--cream); }
+  .score-display {
+    flex: 1;
+    text-align: center;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--green-deep);
+  }
+  .score-vs-par {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+  .vs-eagle { background: #ffd700; color: #5a3a00; }
+  .vs-birdie { background: #d4edda; color: #155724; }
+  .vs-par { background: #e2e8f0; color: #4a5568; }
+  .vs-bogey { background: #fff3cd; color: #856404; }
+  .vs-double { background: #f8d7da; color: #721c24; }
+  .vs-worse { background: #f5c6cb; color: #491217; }
+
+  /* TOTALS */
+  .totals-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .total-chip {
+    flex: 1;
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .total-chip-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .total-chip-val { font-size: 18px; font-weight: 800; color: var(--green-deep); }
+
+  /* NAV BUTTONS */
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-btn:active { transform: scale(0.97); }
+  .nav-prev { background: white; color: var(--green-deep); border: 1.5px solid var(--border); }
+  .nav-next { background: var(--green-deep); color: white; }
+
+  /* INSTALL BANNER */
+  #install-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--green-deep);
+    color: white;
+    padding: 14px 16px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    z-index: 200;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+  }
+  .install-text { flex: 1; font-size: 13px; line-height: 1.3; }
+  .install-text strong { color: var(--gold-light); display: block; font-size: 14px; }
+  .install-btn {
+    background: var(--gold);
+    color: var(--green-deep);
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .install-dismiss {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="course-name">Tilden</div>
+      <div class="course-sub">Course Strategy Guide</div>
+    </div>
+    <div class="score-badge" id="total-badge">0 total</div>
+  </div>
+  <div class="nine-tabs">
+    <button class="nine-tab active" onclick="switchNine(0)" id="tab-front">
+      Front 9
+      <span class="nine-tab-goal">Goal: 38–40</span>
+    </button>
+    <button class="nine-tab" onclick="switchNine(1)" id="tab-back">
+      Back 9
+      <span class="nine-tab-goal">Goal: 39–42</span>
+    </button>
+  </div>
+  <div class="scorecard-strip" id="scorecard-strip"></div>
+</header>
+
+<main id="main-content"></main>
+
+<div id="install-banner">
+  <div class="install-text">
+    <strong>Add to Home Screen</strong>
+    Install for offline access on the course
+  </div>
+  <button class="install-btn" id="install-btn">Install</button>
+  <button class="install-dismiss" onclick="document.getElementById('install-banner').style.display='none'">×</button>
+</div>
+
+<script>
+const holes = [
+  {
+    num: 1, par: 4, yds: 411, hcp: 1, nine: 'front',
+    tag: 'Steep Uphill',
+    tee: '3W — safer position, avoid left miss',
+    approach: 'Add 1–2 clubs (4i / 5i). Center or short of green.',
+    putting: 'Long lag — speed to 3–4 ft.',
+    target: 'Bogey 5'
+  },
+  {
+    num: 2, par: 4, yds: 399, hcp: 7, nine: 'front',
+    tee: 'Driver or 3W — favor the fairway',
+    approach: '6i – 4i. Center green.'
+  },
+  {
+    num: 3, par: 4, yds: 464, hcp: 3, nine: 'front',
+    tag: 'Downhill',
+    tee: 'Driver — leverage your strength',
+    approach: 'Shorter club (8i – PW / matrix).'
+  },
+  {
+    num: 4, par: 3, yds: 143, hcp: 11, nine: 'front',
+    club: 'PW or 48° (matrix)',
+    putting: 'Birdie chance inside 10 ft.'
+  },
+  {
+    num: 5, par: 4, yds: 366, hcp: 9, nine: 'front',
+    tee: 'Driver',
+    approach: 'PW – 7i (strong scoring zone).'
+  },
+  {
+    num: 6, par: 4, yds: 316, hcp: 17, nine: 'front',
+    tag: 'Birdie Opportunity',
+    tee: '3W or Driver',
+    approach: 'Wedge matrix 81–112 yds — attack the flag.'
+  },
+  {
+    num: 7, par: 3, yds: 221, hcp: 5, nine: 'front',
+    club: '4i or 3W. Front / middle of green.',
+    putting: 'Lag well, two-putt is the goal.'
+  },
+  {
+    num: 8, par: 5, yds: 475, hcp: 13, nine: 'front',
+    tee: 'Driver',
+    layup: 'To 50–124 yds (matrix strength zone).',
+    approach: 'Wedge — birdie chance.'
+  },
+  {
+    num: 9, par: 4, yds: 334, hcp: 15, nine: 'front',
+    tee: 'Driver',
+    approach: 'PW – 7i.'
+  },
+  {
+    num: 10, par: 4, yds: 395, hcp: 10, nine: 'back',
+    tee: '3W or Driver',
+    approach: 'Mid-irons, add for uphill. Center green.'
+  },
+  {
+    num: 11, par: 3, yds: 234, hcp: 6, nine: 'back',
+    club: '3W or 4i. Play safe to front of green.'
+  },
+  {
+    num: 12, par: 4, yds: 350, hcp: 2, nine: 'back',
+    tee: 'Driver or 3W',
+    approach: '8i – 6i.'
+  },
+  {
+    num: 13, par: 5, yds: 504, hcp: 16, nine: 'back',
+    tee: 'Driver',
+    layup: 'To 50–124 yds (wedge matrix — best scoring zone).'
+  },
+  {
+    num: 14, par: 4, yds: 352, hcp: 14, nine: 'back',
+    tee: 'Driver',
+    approach: 'PW – 7i.'
+  },
+  {
+    num: 15, par: 4, yds: 329, hcp: 18, nine: 'back',
+    tag: 'Attack',
+    tee: 'Driver',
+    approach: 'Wedge matrix — go at the flag.'
+  },
+  {
+    num: 16, par: 3, yds: 206, hcp: 8, nine: 'back',
+    club: '4i or 5i. Center green, avoid short side.'
+  },
+  {
+    num: 17, par: 4, yds: 395, hcp: 4, nine: 'back',
+    tee: '3W or Driver — control the left miss',
+    approach: '6i – 4i, play conservative.'
+  },
+  {
+    num: 18, par: 4, yds: 400, hcp: 12, nine: 'back',
+    tee: 'Driver',
+    approach: '7i+, add for elevation — center or short of green.'
+  }
+];
+
+let currentNine = 0;
+let currentHoleIdx = 0;
+let scores = new Array(18).fill(null);
+
+function getVisibleHoles() {
+  return currentNine === 0 ? holes.slice(0,9) : holes.slice(9,18);
+}
+
+function switchNine(n) {
+  currentNine = n;
+  currentHoleIdx = n === 0 ? 0 : 9;
+  document.getElementById('tab-front').classList.toggle('active', n===0);
+  document.getElementById('tab-back').classList.toggle('active', n===1);
+  renderStrip();
+  renderHole();
+}
+
+function goToHole(idx) {
+  currentHoleIdx = idx;
+  renderStrip();
+  renderHole();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function parClass(par) {
+  if (par===3) return 'par3';
+  if (par===5) return 'par5';
+  return '';
+}
+
+function renderStrip() {
+  const strip = document.getElementById('scorecard-strip');
+  const visible = getVisibleHoles();
+  strip.innerHTML = visible.map((h,i) => {
+    const idx = currentNine*9 + i;
+    const active = idx === currentHoleIdx ? 'active' : '';
+    return `<div class="hole-pip ${parClass(h.par)} ${active}" onclick="goToHole(${idx})">
+      ${h.num}<span class="pip-par">P${h.par}</span>
+    </div>`;
+  }).join('');
+}
+
+function vsParLabel(score, par) {
+  const diff = score - par;
+  if (diff <= -2) return ['vs-eagle', diff === -2 ? 'Eagle' : 'Albatross'];
+  if (diff === -1) return ['vs-birdie', 'Birdie'];
+  if (diff === 0) return ['vs-par', 'Par'];
+  if (diff === 1) return ['vs-bogey', 'Bogey'];
+  if (diff === 2) return ['vs-double', 'Double'];
+  return ['vs-worse', '+' + diff];
+}
+
+function renderHole() {
+  const h = holes[currentHoleIdx];
+  const score = scores[currentHoleIdx] ?? h.par;
+  const [vsClass, vsLabel] = vsParLabel(score, h.par);
+  const parCls = parClass(h.par);
+
+  // totals
+  const frontTotal = scores.slice(0,9).reduce((a,v,i) => a + (v ?? holes[i].par), 0);
+  const backTotal = scores.slice(9,18).reduce((a,v,i) => a + (v ?? holes[i+9].par), 0);
+  const grandTotal = frontTotal + backTotal;
+  document.getElementById('total-badge').textContent = grandTotal + ' total';
+
+  const rows = [];
+  if (h.tee) rows.push(`<div class="strategy-row">
+    <div class="strategy-icon icon-tee">🏌️</div>
+    <div><div class="strategy-label">Tee Shot</div><div class="strategy-text">${h.tee}</div></div>
+  </div>`);
+  if (h.club) rows.push(`<div class="strategy-row">
+    <div class="strategy-icon icon-club">🎯</div>
+    <div><div class="strategy-label">Club</div><div class="strategy-text">${h.club}</div></div>
+  </div>`);
+  if (h.layup) rows.push(`<div class="strategy-row">
+    <div class="strategy-icon icon-layup">📍</div>
+    <div><div class="strategy-label">Layup</div><div class="strategy-text">${h.layup}</div></div>
+  </div>`);
+  if (h.approach) rows.push(`<div class="strategy-row">
+    <div class="strategy-icon icon-approach">⛳</div>
+    <div><div class="strategy-label">Approach</div><div class="strategy-text">${h.approach}</div></div>
+  </div>`);
+  if (h.putting) rows.push(`<div class="strategy-row">
+    <div class="strategy-icon icon-put">🏳️</div>
+    <div><div class="strategy-label">Putting</div><div class="strategy-text">${h.putting}</div></div>
+  </div>`);
+
+  const prevIdx = currentHoleIdx > 0 ? currentHoleIdx - 1 : null;
+  const nextIdx = currentHoleIdx < 17 ? currentHoleIdx + 1 : null;
+
+  const main = document.getElementById('main-content');
+  main.innerHTML = `
+    <div class="hole-card">
+      <div class="hole-header ${parCls}" style="position:relative">
+        <div class="hole-title-group">
+          <div class="hole-label">Hole ${h.num} · HCP ${h.hcp}</div>
+          <div class="hole-name">Par ${h.par}</div>
+          ${h.tag ? `<span class="hole-tag">${h.tag}</span>` : ''}
+        </div>
+        <div class="hole-meta">
+          <div class="hole-yds">${h.yds}</div>
+          <div class="hole-yds-label">yards</div>
+          <div class="hole-hcp">HCP ${h.hcp}</div>
+        </div>
+        <div class="hole-num">${h.num}</div>
+      </div>
+      <div class="strategy-body">
+        ${rows.join('')}
+        ${h.target ? `<div class="target-row">🎯 <span class="target-label">Target score:</span> <span class="target-val">${h.target}</span></div>` : ''}
+      </div>
+    </div>
+
+    <div class="score-tracker">
+      <div class="score-tracker-title">Score this hole</div>
+      <div class="score-input-row">
+        <button class="score-btn" onclick="adjustScore(-1)">−</button>
+        <div class="score-display" id="score-disp">${score}</div>
+        <button class="score-btn" onclick="adjustScore(1)">+</button>
+        <span class="score-vs-par ${vsClass}" id="vs-par-badge">${vsLabel}</span>
+      </div>
+      <div class="totals-row">
+        <div class="total-chip">
+          <div class="total-chip-label">Front</div>
+          <div class="total-chip-val">${frontTotal}</div>
+        </div>
+        <div class="total-chip">
+          <div class="total-chip-label">Back</div>
+          <div class="total-chip-val">${backTotal}</div>
+        </div>
+        <div class="total-chip">
+          <div class="total-chip-label">Total</div>
+          <div class="total-chip-val">${grandTotal}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn nav-prev" onclick="navigate(-1)" ${prevIdx===null?'disabled style="opacity:0.3"':''}>← Hole ${prevIdx!==null?holes[prevIdx].num:'–'}</button>
+      <button class="nav-btn nav-next" onclick="navigate(1)" ${nextIdx===null?'disabled style="opacity:0.3"':''}>Hole ${nextIdx!==null?holes[nextIdx].num:'–'} →</button>
+    </div>
+  `;
+}
+
+function adjustScore(delta) {
+  const h = holes[currentHoleIdx];
+  const cur = scores[currentHoleIdx] ?? h.par;
+  const next = Math.max(1, Math.min(10, cur + delta));
+  scores[currentHoleIdx] = next;
+  const [vsClass, vsLabel] = vsParLabel(next, h.par);
+  document.getElementById('score-disp').textContent = next;
+  const badge = document.getElementById('vs-par-badge');
+  badge.className = 'score-vs-par ' + vsClass;
+  badge.textContent = vsLabel;
+  // update totals
+  const frontTotal = scores.slice(0,9).reduce((a,v,i)=>a+(v??holes[i].par),0);
+  const backTotal = scores.slice(9,18).reduce((a,v,i)=>a+(v??holes[i+9].par),0);
+  document.querySelector('.total-chip:nth-child(1) .total-chip-val').textContent = frontTotal;
+  document.querySelector('.total-chip:nth-child(2) .total-chip-val').textContent = backTotal;
+  document.querySelector('.total-chip:nth-child(3) .total-chip-val').textContent = frontTotal+backTotal;
+  document.getElementById('total-badge').textContent = (frontTotal+backTotal) + ' total';
+  // save
+  localStorage.setItem('tilden-scores', JSON.stringify(scores));
+}
+
+function navigate(dir) {
+  const next = currentHoleIdx + dir;
+  if (next < 0 || next > 17) return;
+  if (next >= 9 && currentNine === 0) switchNine(1);
+  else if (next < 9 && currentNine === 1) switchNine(0);
+  else { currentHoleIdx = next; renderStrip(); renderHole(); }
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// Load saved scores
+const saved = localStorage.getItem('tilden-scores');
+if (saved) scores = JSON.parse(saved);
+
+// Init
+renderStrip();
+renderHole();
+
+// PWA install
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+// SW registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
