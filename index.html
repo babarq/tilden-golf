@@ -456,12 +456,14 @@ const holes = [
     tee: '3W — safer position, avoid left miss',
     approach: 'Add 1–2 clubs (4i / 5i). Center or short of green.',
     putting: 'Long lag — speed to 3–4 ft.',
-    target: 'Bogey 5'
+    target: 'Bogey 5',
+    notes: 'Long/right of green slopes back toward the hole — use it.'
   },
   {
     num: 2, par: 4, yds: 399, hcp: 7, nine: 'front',
     tee: 'Driver or 3W — favor the fairway',
-    approach: '6i – 4i. Center green.'
+    approach: '6i – 4i. Center green.',
+    notes: 'Left miss of green is safer. OB long right — do not go long right.'
   },
   {
     num: 3, par: 4, yds: 464, hcp: 3, nine: 'front',
@@ -472,78 +474,94 @@ const holes = [
   {
     num: 4, par: 3, yds: 143, hcp: 11, nine: 'front',
     club: 'PW or 48° (matrix)',
-    putting: 'Birdie chance inside 10 ft.'
+    putting: 'Birdie chance inside 10 ft.',
+    notes: 'Do not miss short. Long is fine — backstop behind green helps.'
   },
   {
     num: 5, par: 4, yds: 366, hcp: 9, nine: 'front',
     tee: 'Driver',
-    approach: 'PW – 7i (strong scoring zone).'
+    approach: 'PW – 7i (strong scoring zone).',
+    notes: 'Green slopes back-right to front-left. Favor front of green and keep the ball below the hole.'
   },
   {
     num: 6, par: 4, yds: 316, hcp: 17, nine: 'front',
     tag: 'Birdie Opportunity',
     tee: '3W or Driver',
-    approach: 'Wedge matrix 81–112 yds — attack the flag.'
+    approach: 'Wedge matrix 81–112 yds — attack the flag.',
+    notes: 'Left side is quite open — safe miss if needed.'
   },
   {
     num: 7, par: 3, yds: 221, hcp: 5, nine: 'front',
     club: '4i or 3W. Front / middle of green.',
-    putting: 'Lag well, two-putt is the goal.'
+    putting: 'Lag well, two-putt is the goal.',
+    notes: 'Green slopes back to front. Cannot miss long — ball will run away.'
   },
   {
     num: 8, par: 5, yds: 475, hcp: 13, nine: 'front',
     tee: 'Driver',
     layup: 'To 50–124 yds (matrix strength zone).',
-    approach: 'Wedge — birdie chance.'
+    approach: 'Wedge — birdie chance.',
+    notes: 'Cannot miss right off the tee. Left fairway is fine. Avoid the 2 bunkers guarding the green on approach.'
   },
   {
     num: 9, par: 4, yds: 334, hcp: 15, nine: 'front',
-    tee: 'Driver',
-    approach: 'PW – 7i.'
+    tee: 'Driver — ideal carry 200–245 yds',
+    approach: 'PW – 7i.',
+    notes: 'Long of green is safer but expect a faster chip back. Green slopes back to front.'
   },
   {
     num: 10, par: 4, yds: 395, hcp: 10, nine: 'back',
     tee: '3W or Driver',
-    approach: 'Mid-irons, add for uphill. Center green.'
+    approach: 'Mid-irons, add for uphill. Center green.',
+    notes: 'Cannot miss the fairway left. Fairway slopes right to left — play accordingly.'
   },
   {
     num: 11, par: 3, yds: 234, hcp: 6, nine: 'back',
-    club: '3W or 4i. Play safe to front of green.'
+    club: '3W or 4i. Play safe to front of green.',
+    notes: 'Right side has a hill that kicks the ball onto the green — use it. Green slopes right to left. Deep bunker short left — avoid.'
   },
   {
     num: 12, par: 4, yds: 350, hcp: 2, nine: 'back',
     tee: 'Driver or 3W',
-    approach: '8i – 6i.'
+    approach: '8i – 6i.',
+    notes: 'Safe play off the tee is ~200 yds — keeps you short of trouble.'
   },
   {
     num: 13, par: 5, yds: 504, hcp: 16, nine: 'back',
-    tee: 'Driver',
-    layup: 'To 50–124 yds (wedge matrix — best scoring zone).'
+    tag: 'Downhill Tee',
+    tee: 'Driver — downhill, use the slope',
+    layup: 'To 50–124 yds (wedge matrix — best scoring zone).',
+    notes: 'Bowl surrounds the green — use it to funnel the ball in on approach.'
   },
   {
     num: 14, par: 4, yds: 352, hcp: 14, nine: 'back',
     tee: 'Driver',
-    approach: 'PW – 7i.'
+    approach: 'PW – 7i.',
+    notes: 'Cannot miss the fairway right — trouble awaits.'
   },
   {
     num: 15, par: 4, yds: 329, hcp: 18, nine: 'back',
     tag: 'Attack',
     tee: 'Driver',
-    approach: 'Wedge matrix — go at the flag.'
+    approach: 'Wedge matrix — go at the flag.',
+    notes: 'Fairway slopes right to left. Left miss on the fairway is trouble — favor the right side off the tee.'
   },
   {
     num: 16, par: 3, yds: 206, hcp: 8, nine: 'back',
-    club: '4i or 5i. Center green, avoid short side.'
+    club: '4i or 5i. Center green, avoid short side.',
+    notes: 'Cannot miss long or left. Best miss is right of the green.'
   },
   {
     num: 17, par: 4, yds: 395, hcp: 4, nine: 'back',
-    tee: '3W or Driver — control the left miss',
-    approach: '6i – 4i, play conservative.'
+    tee: '3W or Driver — favour left-center of fairway',
+    approach: '6i – 4i, play conservative.',
+    notes: 'Favour left-center of the fairway off the tee. Green drops off sharply on the right.'
   },
   {
     num: 18, par: 4, yds: 400, hcp: 12, nine: 'back',
     tee: 'Driver',
-    approach: '7i+, add for elevation — center or short of green.'
+    approach: '7i+, add for elevation — center or short of green.',
+    notes: 'Elevated green. Bunker left — do not miss left on approach.'
   }
 ];
 
@@ -631,6 +649,10 @@ function renderHole() {
   if (h.putting) rows.push(`<div class="strategy-row">
     <div class="strategy-icon icon-put">🏳️</div>
     <div><div class="strategy-label">Putting</div><div class="strategy-text">${h.putting}</div></div>
+  </div>`);
+  if (h.notes) rows.push(`<div class="strategy-row">
+    <div class="strategy-icon icon-note">📋</div>
+    <div><div class="strategy-label">Course Notes</div><div class="strategy-text">${h.notes}</div></div>
   </div>`);
 
   const prevIdx = currentHoleIdx > 0 ? currentHoleIdx - 1 : null;
