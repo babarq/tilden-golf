@@ -654,6 +654,10 @@ function renderHole() {
     <div class="strategy-icon icon-note">📋</div>
     <div><div class="strategy-label">Course Notes</div><div class="strategy-text">${h.notes}</div></div>
   </div>`);
+  if (h.target) rows.push(`<div class="strategy-row">
+    <div class="strategy-icon icon-put">🎯</div>
+    <div><div class="strategy-label">Target Score</div><div class="strategy-text" style="font-weight:700;color:var(--green-deep)">${h.target}</div></div>
+  </div>`);
 
   const prevIdx = currentHoleIdx > 0 ? currentHoleIdx - 1 : null;
   const nextIdx = currentHoleIdx < 17 ? currentHoleIdx + 1 : null;
@@ -676,7 +680,6 @@ function renderHole() {
       </div>
       <div class="strategy-body">
         ${rows.join('')}
-        ${h.target ? `<div class="target-row">🎯 <span class="target-label">Target score:</span> <span class="target-val">${h.target}</span></div>` : ''}
       </div>
     </div>
 
